@@ -1,24 +1,31 @@
 import type { Income } from '../types/Income'
 
-const STORAGE_KEY = 'incomes'
+const API_URL = '/api/incomes'
 
-// Gespeicherte Einnahmen aus dem localStorage laden,
-// beim ersten Start die Beispieldaten aus incomes.json verwenden
+// Alle Einnahmen aus der SQLite-Datenbank laden
 export async function loadIncomes(): Promise<Income[]> {
-  const stored = localStorage.getItem(STORAGE_KEY)
+  const response = await fetch(API_URL, {
+    cache: 'no-store'
+  })
 
-  if (stored) {
-    return JSON.parse(stored) as Income[]
+  if (!response.ok) {
+    throw new Error('Einnahmen konnten nicht geladen werden')
   }
 
-  const response = await fetch('/incomes.json')
-  const incomes = await response.json() as Income[]
-
-  saveIncomes(incomes)
-
-  return incomes
+  return await response.json() as Income[]
 }
 
-export function saveIncomes(incomes: Income[]) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(incomes))
+// Alle Einnahmen in der SQLite-Datenbank speichern
+export async function saveIncomes(incomes: Income[]): Promise<void> {
+  const response = await fetch(API_URL, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(incomes)
+  })
+
+  if (!response.ok) {
+    throw new Error('Einnahmen konnten nicht gespeichert werden')
+  }
 }

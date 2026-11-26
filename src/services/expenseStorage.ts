@@ -5,7 +5,9 @@ const API_URL = '/api/expenses'
 
 // Alle Ausgaben aus der SQLite-Datenbank laden
 export async function loadExpenses(): Promise<Expense[]> {
-  const response = await fetch(API_URL)
+  const response = await fetch(API_URL, {
+    cache: 'no-store'
+  })
 
   if (!response.ok) {
     throw new Error('Ausgaben konnten nicht geladen werden')

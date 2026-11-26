@@ -25,15 +25,28 @@ function selectExpense(expense: Expense) {
   selectedExpense.value = expense
 }
 
-function addExpense(data: Omit<Expense, 'id'>) {
-  const nextId = Math.max(0, ...expenses.value.map(expense => expense.id)) + 1
+async function addExpense(data: Omit<Expense, 'id'>) {
+  const nextId = Math.max(
+    0, ...expenses.value.map(expense => expense.id)
+  ) + 1
+
   const expense: Expense = { id: nextId, ...data }
+  const updatedExpenses = [expense, ...expenses.value]
 
-  expenses.value = [expense, ...expenses.value]
-  saveExpenses(expenses.value)
+  try {
+    console.log('Speichere Ausgaben:', updatedExpenses)
 
-  selectedExpense.value = expense
-  showForm.value = false
+    await saveExpenses(updatedExpenses)
+
+    expenses.value = updatedExpenses
+    selectedExpense.value = expense
+    showForm.value = false
+
+    console.log('Ausgaben erfolgreich gespeichert')
+  } catch (error) {
+    console.error('Fehler beim Speichern:', error)
+    alert('Die Ausgabe konnte nicht gespeichert werden.')
+  }
 }
 
 onMounted(async () => {

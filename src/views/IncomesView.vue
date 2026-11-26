@@ -25,15 +25,28 @@ function selectIncome(income: Income) {
   selectedIncome.value = income
 }
 
-function addIncome(data: Omit<Income, 'id'>) {
-  const nextId = Math.max(0, ...incomes.value.map(income => income.id)) + 1
+async function addIncome(data: Omit<Income, 'id'>) {
+  const nextId = Math.max(
+    0, ...incomes.value.map(income => income.id)
+  ) + 1
+
   const income: Income = { id: nextId, ...data }
+  const updatedIncomes = [income, ...incomes.value]
 
-  incomes.value = [income, ...incomes.value]
-  saveIncomes(incomes.value)
+  try {
+    console.log('Speichere Einnahmen:', updatedIncomes)
 
-  selectedIncome.value = income
-  showForm.value = false
+    await saveIncomes(updatedIncomes)
+
+    incomes.value = updatedIncomes
+    selectedIncome.value = income
+    showForm.value = false
+
+    console.log('Einnahmen erfolgreich gespeichert')
+  } catch (error) {
+    console.error('Fehler beim Speichern:', error)
+    alert('Die Einnahme konnte nicht gespeichert werden.')
+  }
 }
 
 onMounted(async () => {
